@@ -1074,6 +1074,38 @@
       "destination": "/guides/quickstart"
     },
     {
+      "source": "/compliance/references/business-industries",
+      "destination": "/references/business-industries"
+    },
+    {
+      "source": "/business-industry-list",
+      "destination": "/references/business-industries"
+    },
+    {
+      "source": "/account-purpose",
+      "destination": "/references/account-purposes"
+    },
+    {
+      "source": "/occupation-code",
+      "destination": "/references/occupations"
+    },
+    {
+      "source": "/proof-of-address-docs",
+      "destination": "/compliance/documents/proof-of-address"
+    },
+    {
+      "source": "/users/kyc",
+      "destination": "/kyc"
+    },
+    {
+      "source": "/users/features/kyc-link",
+      "destination": "/features/kyc-links"
+    },
+    {
+      "source": "/rails/overview",
+      "destination": "/rails"
+    },
+    {
       "source": "/docs/:slug*",
       "destination": "/:slug*"
     }
