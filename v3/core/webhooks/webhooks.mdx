@@ -129,6 +129,18 @@ Event types follow one of two shapes: `RESOURCE.EVENT` for one-time events like 
 | `ONRAMP.STATUS.EXPIRED` | Expired before being funded. |
 | `ONRAMP.STATUS.CANCELLED` | Cancelled before completing. |
 
+## Card Onramp Session
+
+| Event Type | Description |
+| --- | --- |
+| `CARD_ONRAMP_SESSION.STATUS.OPEN` | The session is open again after a failed payment attempt, with attempts left. |
+| `CARD_ONRAMP_SESSION.STATUS.PROCESSING` | A payment is running. |
+| `CARD_ONRAMP_SESSION.STATUS.COMPLETED` | The checkout is finished. Read `onramp.status` in the payload for the outcome. |
+
+<Info>
+  No event fires when a session expires. `EXPIRED` is computed when the session is read, so poll [`GET /v3/card-onramp-sessions/{sessionId}`](/v3/core/transactions/card-onramps#retrieve-a-session) to detect abandoned checkouts. See [Card Onramps](/v3/core/transactions/card-onramps#webhooks) for the event order.
+</Info>
+
 ## Offramp
 
 | Event Type | Description |

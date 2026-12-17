@@ -1,0 +1,148 @@
+---
+title: "Card Onramps"
+description: "Let users buy USDC with a card, Apple Pay or Google Pay on a HIFI-hosted checkout page."
+---
+
+A Card Onramp session is a hosted checkout. You create a session with the amount and destination, then open its `url` for the user in a browser or in-app browser. HIFI handles login, identity verification and payment on that page. The USDC lands in the user's [HIFI Wallet](/v3/core/wallets/hifi-wallet), where you can spend, use and transfer it.
+
+## Create a card onramp session
+
+Returns the session with its hosted `url`. The same `requestId` returns the same session and `url`. Unknown fields return `400`.
+
+**Request**
+
+```shell
+curl -X POST https://sandbox.hifi.com/v3/card-onramp-sessions \
+  -H "Authorization: Bearer YOUR_API_KEY" \
+  -d '{
+    "requestId": "3f2504e0-4f89-11d3-9a0c-0305e82c3301",
+    "email": "jane.doe@example.com",
+    "amount": "100.00",
+    "destination": {
+      "currency": "usdc",
+      "chain": "POLYGON",
+      "walletAddress": "0x1234567890abcdef1234567890abcdef12345678"
+    },
+    "redirectUrl": "https://app.example.com/checkout/complete",
+    "redirectButtonText": "Back to Acme",
+    "developerFee": {
+      "fees": [
+        { "type": "PERCENTAGE", "value": 0.005 },
+        { "type": "FLAT", "value": 0.5 }
+      ]
+    },
+    "expiresIn": 3600
+  }'
+```
+
+| Field | Rule |
+| --- | --- |
+| `amount` | Total charged to the card, fees included. A USD string with at most 2 decimals, from `2.49` to `5000.00` (sandbox accepts `0.01` and up). The user's verification tier can lower the maximum. |
+| `destination.chain` | `ARC`, `ETHEREUM`, `BASE`, `POLYGON` or `SOLANA`. `destination.currency` is `usdc`. |
+| `email` | Optional. Locks the checkout to this email. Left out, the user types it. |
+| `destination.walletAddress` | Optional. See [Forward to a wallet](#forward-to-a-wallet). |
+| `redirectUrl` / `redirectButtonText` | Optional. See [Return the user to your app](#return-the-user-to-your-app). |
+| `developerFee` | Optional. At most one `PERCENTAGE` (`0` to `0.05`, 4 decimals) and one `FLAT` (`0.01` to `10` USD, 2 decimals). The buyer pays it inside `amount`. |
+| `expiresIn` | Optional. Seconds, `300` to `3600`. Defaults to `3600`. |
+
+**Response**
+
+```json
+{
+    "id": "cos_Xr7Kp2LmNq9TvB4wYc6Dz",
+    "status": "OPEN",
+    "email": "jane.doe@example.com",
+    "amount": "100.00",
+    "currency": "usd",
+    "destination": {
+        "currency": "usdc",
+        "chain": "POLYGON",
+        "walletAddress": "0x1234567890abcdef1234567890abcdef12345678"
+    },
+    "redirectUrl": "https://app.example.com/checkout/complete",
+    "redirectButtonText": "Back to Acme",
+    "developerFee": {
+        "fees": [
+            { "type": "PERCENTAGE", "value": 0.005 },
+            { "type": "FLAT", "value": 0.5 }
+        ]
+    },
+    "url": "https://checkout.example.com/sandbox/checkout/cos_Xr7Kp2LmNq9TvB4wYc6Dz#sessionToken=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "userId": null,
+    "onramp": null,
+    "forward": {
+        "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
+        "status": "NOT_STARTED",
+        "cryptoTransferId": null
+    },
+    "expiresAt": "2026-11-10T22:30:00.000Z",
+    "createdAt": "2026-11-10T22:00:00.000Z"
+}
+```
+
+## Retrieve a card onramp session
+
+Returns the same object without `url`. A session that belongs to another client returns `404`.
+
+**Request**
+
+```shell
+curl https://sandbox.hifi.com/v3/card-onramp-sessions/cos_Xr7Kp2LmNq9TvB4wYc6Dz \
+  -H "Authorization: Bearer YOUR_API_KEY"
+```
+
+`email` is `null` until the user logs in when you didn't send one. `userId` is set once they log in. `amount` stays at what you requested; read `onramp.source.amount` for what was charged.
+
+## Status
+
+| Status | Meaning | Terminal |
+| --- | --- | --- |
+| `OPEN` | Created. The user hasn't paid, or the last attempt failed with attempts left. | No |
+| `PROCESSING` | A payment is running. | No |
+| `COMPLETED` | Checkout finished: paid, payment result pending, or the last allowed attempt failed. | Yes |
+| `EXPIRED` | The lifetime passed with no payment. | Yes |
+
+<Note>
+  `COMPLETED` means the checkout is over, not that the purchase succeeded. Read `onramp.status`: `COMPLETED` for delivered USDC, `FIAT_FAILED` for a declined payment.
+</Note>
+
+Each payment attempt creates its own [onramp](/v3/core/transactions/onramps), so a session can hold failed onramps before a successful one. The `onramp` field shows the latest attempt, with `source.cardInfo`, `cardOnrampSessionId` and `developerFee`. Card onramps appear in `GET /v3/onramps`, not in the v2 list.
+
+## Forward to a wallet
+
+To send the USDC on automatically, pass `destination.walletAddress`. HIFI screens the address before charging the card. Once the onramp is `COMPLETED`, a crypto transfer moves the USDC from the user's HIFI Wallet to that address. Without it, the USDC stays in the HIFI Wallet.
+
+`forward` tracks that transfer: `status` is `NOT_STARTED` until the onramp completes, then the crypto transfer's status, with its `cryptoTransferId`. `forward` is `null` without a `walletAddress`, or when the address is the user's own HIFI Wallet. The session's `status` doesn't wait for the forward; follow it with [crypto transfer webhooks](/v3/core/webhooks/webhooks#crypto-transfer).
+
+## Return the user to your app
+
+The checkout never redirects on its own. With `redirectUrl`, the result screen shows a button that opens `redirectUrl?sessionId=cos_…`, labeled with `redirectButtonText` (1 to 40 characters) or "Back to" and your company name. Without it, the screen tells the user to close the window.
+
+`redirectUrl` must be an `https` URL or your app's deep link (`yourapp://checkout-complete`), which closes an in-app browser. Sandbox also accepts `http://localhost`. Browser schemes such as `javascript:` and URLs with credentials are rejected.
+
+<Tip>
+  Confirm the result from your server with `GET /v3/card-onramp-sessions/{sessionId}`. Don't rely on the redirect alone.
+</Tip>
+
+## Webhooks
+
+Subscribe to `CARD_ONRAMP_SESSION.STATUS.OPEN`, `.PROCESSING` and `.COMPLETED` like any other [event type](/v3/core/webhooks/webhooks#card-onramp-session). Each fires once per status change and carries the session object without `url`.
+
+- A paid session sends `PROCESSING`, then `COMPLETED`.
+- A failed attempt with attempts left sends `PROCESSING`, then `OPEN`.
+- Each attempt's onramp also sends `ONRAMP.CREATED` and `ONRAMP.STATUS.*`. Later changes, such as delivery, send only the onramp events.
+
+<Warning>
+  Expiry sends no webhook, because `EXPIRED` is computed when the session is read. Poll `GET /v3/card-onramp-sessions/{sessionId}` after `expiresAt` to catch abandoned checkouts. If an attempt fails after `expiresAt`, the event is `STATUS.OPEN` but the payload's `status` is `EXPIRED`.
+</Warning>
+
+## Getting Help
+
+- 📧 **Email:** [support@hifi.com](mailto:support@hifi.com)
+- 💬 **Slack:** Message us in our shared Slack channel
+
+## Related Resources
+
+- [Onramps](/v3/core/transactions/onramps) - The onramp object each payment attempt creates
+- [HIFI Wallet](/v3/core/wallets/hifi-wallet) - Where the USDC lands
+- [Webhooks](/v3/core/webhooks/webhooks) - Every webhook event type
