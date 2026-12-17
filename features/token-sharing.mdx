@@ -108,7 +108,7 @@ curl -X POST "https://sandbox.hifibridge.com/v2/users/{userId}/kyc" \
 
 ### Resubmitting KYC
 
-If the imported KYC is reviewed and comes back `INCOMPLETE`, update the flagged fields and resubmit using the [Submit KYC](vscode-webview://0i1j29tk92nufv4ln4afcj0psprq4mtgggj5r943g6sjkcmsrbdu/api-reference/kyc/submit-kyc) endpoint.
+If the imported KYC is reviewed and comes back `INCOMPLETE`, update the flagged fields and resubmit using the [Submit KYC](/api-reference/kyc/submit-kyc) endpoint.
 
 ```bash
 curl -X POST "https://sandbox.hifibridge.com/v2/users/{userId}/kyc/submissions" \
@@ -119,7 +119,7 @@ curl -X POST "https://sandbox.hifibridge.com/v2/users/{userId}/kyc/submissions" 
   }'
 ```
 
-Use the [Retrieve KYC Requirements](vscode-webview://0i1j29tk92nufv4ln4afcj0psprq4mtgggj5r943g6sjkcmsrbdu/api-reference/kyc/retrieve-kyc-requirements) endpoint beforehand to identify exactly which fields are missing or invalid before resubmitting.
+Use the [Retrieve KYC Requirements](/api-reference/kyc/retrieve-kyc-requirements) endpoint beforehand to identify exactly which fields are missing or invalid before resubmitting.
 
 ## Notes for Token Sharing
 
@@ -136,7 +136,7 @@ Use the [Retrieve KYC Requirements](vscode-webview://0i1j29tk92nufv4ln4afcj0pspr
 
 ## Related Resources
 
-- [KYC Overview](vscode-webview://0i1j29tk92nufv4ln4afcj0psprq4mtgggj5r943g6sjkcmsrbdu/docs/kyc/overview) - KYC submission flows and status lifecycle
-- [Submit KYC](vscode-webview://0i1j29tk92nufv4ln4afcj0psprq4mtgggj5r943g6sjkcmsrbdu/api-reference/kyc/submit-kyc) - Standard KYC submission without token import
+- [KYC Overview](/kyc) - KYC submission flows and status lifecycle
+- [Submit KYC](/api-reference/kyc/submit-kyc) - Standard KYC submission without token import
 - [Retrieve KYC Status](/api-reference/kyc/retrieve-kyc-status) - Poll for KYC review outcomes
-- [API Reference](vscode-webview://0i1j29tk92nufv4ln4afcj0psprq4mtgggj5r943g6sjkcmsrbdu/api-reference/kyc/import-kyc-token) - Complete endpoint documentation
+- [API Reference](/api-reference/kyc/import-kyc-token) - Complete endpoint documentation
