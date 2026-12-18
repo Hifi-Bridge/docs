@@ -40,7 +40,7 @@ curl -X POST https://sandbox.hifi.com/v3/card-onramp-sessions \
 | `amount` | Total charged to the card, fees included. A USD string with at most 2 decimals, from `2.49` to `5000.00` (sandbox accepts `0.01` and up). The user's verification tier can lower the maximum. |
 | `destination.chain` | `ARC`, `ETHEREUM`, `BASE`, `POLYGON` or `SOLANA`. `destination.currency` is `usdc`. |
 | `email` | Optional. Locks the checkout to this email. Left out, the user types it. |
-| `destination.walletAddress` | Optional. See [Forward to a wallet](#forward-to-a-wallet). |
+| `destination.walletAddress` | Optional. See [Forward to a wallet](#forward-to-a-wallet). Not supported on `ARC` yet. |
 | `redirectUrl` / `redirectButtonText` | Optional. See [Return the user to your app](#return-the-user-to-your-app). |
 | `developerFee` | Optional. At most one `PERCENTAGE` (`0` to `0.05`, 4 decimals) and one `FLAT` (`0.01` to `10` USD, 2 decimals). The buyer pays it inside `amount`. |
 | `expiresIn` | Optional. Seconds, `300` to `3600`. Defaults to `3600`. |
@@ -131,9 +131,13 @@ An attempt's `status` is `PROCESSING`, `SUCCEEDED` or `FAILED`. A payment refuse
 
 ## Forward to a wallet
 
-To send the USDC on automatically, pass `destination.walletAddress`. HIFI screens the address before charging the card. Once the onramp is `COMPLETED`, a crypto transfer moves the USDC from the user's HIFI Wallet to that address. Without it, the USDC stays in the HIFI Wallet.
+To send the USDC on automatically, pass `destination.walletAddress`. HIFI screens the address before charging the card. HIFI holds the purchase for the user until the onramp is `COMPLETED`, then sends it to that address. Without `walletAddress`, the USDC stays in the user's HIFI Wallet.
 
-`forward` tracks that transfer: `status` is `NOT_STARTED` until the onramp completes, then the crypto transfer's status, with its `cryptoTransferId`. `forward` is `null` without a `walletAddress`, or when the address is the user's own HIFI Wallet. The session's `status` doesn't wait for the forward; follow it with [crypto transfer webhooks](/v3/core/webhooks/webhooks#crypto-transfer).
+<Note>
+  Forwarding isn't available on `ARC` yet. A payment that forwards to a wallet on Arc is refused. Leave `walletAddress` out on Arc, and the USDC stays in the user's HIFI Wallet.
+</Note>
+
+`forward` tracks that transfer: `status` is `NOT_STARTED` until the onramp completes, then the transfer's status, with its `cryptoTransferId`. `forward` is `null` without a `walletAddress`, or when the address is the user's own HIFI Wallet. The session's `status` doesn't wait for the forward. Follow it with `forward` on `GET /v3/card-onramp-sessions/{sessionId}`; the forward sends no crypto transfer webhooks.
 
 ## Return the user to your app
 
