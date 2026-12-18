@@ -351,7 +351,7 @@
               },
               {
                 "group": "Endpoints",
-                "openapi": "v3/openapi.json",
+                "openapi": "https://production.hifi.com/api/v3/openapi.json",
                 "pages": [
                   {
                     "group": "Common",
