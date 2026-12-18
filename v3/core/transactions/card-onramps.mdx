@@ -70,6 +70,7 @@ curl -X POST https://sandbox.hifi.com/v3/card-onramp-sessions \
     "url": "https://checkout.example.com/sandbox/checkout/cos_Xr7Kp2LmNq9TvB4wYc6Dz#sessionToken=...",
     "userId": null,
     "onramp": null,
+    "attempts": [],
     "forward": {
         "walletAddress": "0x1234567890abcdef1234567890abcdef12345678",
         "status": "NOT_STARTED",
@@ -91,22 +92,42 @@ curl https://sandbox.hifi.com/v3/card-onramp-sessions/cos_Xr7Kp2LmNq9TvB4wYc6Dz 
   -H "Authorization: Bearer YOUR_API_KEY"
 ```
 
-`email` is `null` until the user logs in when you didn't send one. `userId` is set once they log in. `amount` stays at what you requested; read `onramp.source.amount` for what was charged.
+`email` is `null` until the user logs in when you didn't send one. `amount` stays at what you requested. A user over their limit can choose to buy up to it, so read the onramp for what was charged.
+
+## Users who already have a HIFI account
+
+`userId` is `null` when the session is created, for new and existing users alike. It is set once the user logs in on the checkout page, and every later read and webhook carries it.
+
+The checkout matches the email the user logs in with against your users' KYC emails. A user you already verified for HIFI's main KYC gets the higher card limits without verifying again. A user who logs in with a different email is treated as new. If their SSN matches one of your existing users, the checkout stops and asks them to log in with the email they used before.
+
+New users trigger [`USER.CREATED`](/v3/core/webhooks/webhooks#user) when they verify their phone. Existing users trigger no user event.
 
 ## Status
 
 | Status | Meaning | Terminal |
 | --- | --- | --- |
-| `OPEN` | Created. The user hasn't paid, or the last attempt failed with attempts left. | No |
-| `PROCESSING` | A payment is running. | No |
-| `COMPLETED` | Checkout finished: paid, payment result pending, or the last allowed attempt failed. | Yes |
-| `EXPIRED` | The lifetime passed with no payment. | Yes |
+| `OPEN` | The user can pay. Also the status after a failed attempt with attempts left. | No |
+| `PROCESSING` | A payment is running, or its result is being confirmed. | No |
+| `COMPLETED` | The card was charged. | Yes |
+| `FAILED` | All 3 payment attempts failed. | Yes |
+| `EXPIRED` | The lifetime passed before a payment succeeded. | Yes |
 
-<Note>
-  `COMPLETED` means the checkout is over, not that the purchase succeeded. Read `onramp.status`: `COMPLETED` for delivered USDC, `FIAT_FAILED` for a declined payment.
-</Note>
+Every session reaches `COMPLETED`, `FAILED` or `EXPIRED`. `COMPLETED` means the card was charged. Follow delivery of the USDC on the onramp.
 
-Each payment attempt creates its own [onramp](/v3/core/transactions/onramps), so a session can hold failed onramps before a successful one. The `onramp` field shows the latest attempt, with `source.cardInfo`, `cardOnrampSessionId` and `developerFee`. Card onramps appear in `GET /v3/onramps`, not in the v2 list.
+### Attempts and the onramp
+
+A session allows 3 payment attempts and up to 2 different cards. `attempts` lists every attempt that reached the card network, oldest first:
+
+```json
+"attempts": [
+    { "attemptedAt": "2026-11-10T22:04:12.000Z", "status": "FAILED", "failureReason": "CARD_DECLINED" },
+    { "attemptedAt": "2026-11-10T22:05:40.000Z", "status": "SUCCEEDED" }
+]
+```
+
+An attempt's `status` is `PROCESSING`, `SUCCEEDED` or `FAILED`. A payment refused before the card is charged, for example by a limit check, doesn't count as an attempt.
+
+`onramp` is `{ "id", "status" }` for the charged payment, and `null` until then. Fetch the full [onramp](/v3/core/transactions/onramps) with `GET /v3/onramps/{onramp.id}`. Declined attempts create no onramp that you can see: they never appear in `GET /v3/onramps` or your dashboard, and send no onramp webhooks.
 
 ## Forward to a wallet
 
@@ -126,15 +147,13 @@ The checkout never redirects on its own. With `redirectUrl`, the result screen s
 
 ## Webhooks
 
-Subscribe to `CARD_ONRAMP_SESSION.STATUS.OPEN`, `.PROCESSING` and `.COMPLETED` like any other [event type](/v3/core/webhooks/webhooks#card-onramp-session). Each fires once per status change and carries the session object without `url`.
+Subscribe to `CARD_ONRAMP_SESSION.STATUS.OPEN`, `.PROCESSING`, `.COMPLETED`, `.FAILED` and `.EXPIRED` like any other [event type](/v3/core/webhooks/webhooks#card-onramp-session). Each fires once per status change and carries the session object without `url`. Creating a session sends no event.
 
 - A paid session sends `PROCESSING`, then `COMPLETED`.
 - A failed attempt with attempts left sends `PROCESSING`, then `OPEN`.
-- Each attempt's onramp also sends `ONRAMP.CREATED` and `ONRAMP.STATUS.*`. Later changes, such as delivery, send only the onramp events.
-
-<Warning>
-  Expiry sends no webhook, because `EXPIRED` is computed when the session is read. Poll `GET /v3/card-onramp-sessions/{sessionId}` after `expiresAt` to catch abandoned checkouts. If an attempt fails after `expiresAt`, the event is `STATUS.OPEN` but the payload's `status` is `EXPIRED`.
-</Warning>
+- A third failed attempt sends `PROCESSING`, then `FAILED`.
+- A session that passes `expiresAt` without a payment sends `EXPIRED` within a minute.
+- A charged payment also sends `ONRAMP.CREATED` and `ONRAMP.STATUS.*`, and delivery sends further `ONRAMP.STATUS.*` events.
 
 ## Getting Help
 
