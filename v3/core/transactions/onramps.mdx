@@ -5,14 +5,13 @@ description: "Convert fiat into stablecoins, funded by a user deposit or an ACH 
 
 An Onramp converts fiat (USD today) into stablecoins, landing in a [HIFI Wallet](/v3/core/wallets/hifi-wallet) or [External Wallet](/v3/core/wallets/external-wallet). It's a **quote-then-accept** flow: creating an onramp returns a quote without moving any funds; accepting it generates the deposit instructions (or kicks off an ACH pull) and starts the settlement process.
 
-## Two ways to fund an onramp
+## Three ways to fund an onramp
 
 | Method | Source fields | How it works |
 | --- | --- | --- |
 | User deposit | `source.userId` \+ `source.transferType` (`ACH`, `WIRE`, `RTP`) | HIFI gives you bank deposit instructions once the quote is accepted; the user send the funds manually. |
 | ACH pull | `source.externalAccountId` | HIFI debits a counterparty's registered [External Account](/v3/core/counter-party/external-account) directly - no manual deposit needed. |
-
-To let users pay by card, Apple Pay or Google Pay instead, use a hosted [Card Onramp](/v3/core/transactions/card-onramps) session.
+| Card, Apple Pay or Google Pay | None. Create a [Card Onramp](/v3/core/transactions/card-onramps) session instead | The user pays on a HIFI-hosted checkout page. Each charged payment creates an onramp you can read here. |
 
 ## Get indicative rates
 
