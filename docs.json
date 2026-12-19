@@ -1074,6 +1074,78 @@
       "destination": "/guides/quickstart"
     },
     {
+      "source": "/compliance/references/business-industries",
+      "destination": "/references/business-industries"
+    },
+    {
+      "source": "/business-industry-list",
+      "destination": "/references/business-industries"
+    },
+    {
+      "source": "/account-purpose",
+      "destination": "/references/account-purposes"
+    },
+    {
+      "source": "/occupation-code",
+      "destination": "/references/occupations"
+    },
+    {
+      "source": "/proof-of-address-docs",
+      "destination": "/compliance/documents/proof-of-address"
+    },
+    {
+      "source": "/users/kyc",
+      "destination": "/kyc"
+    },
+    {
+      "source": "/users/features/kyc-link",
+      "destination": "/features/kyc-links"
+    },
+    {
+      "source": "/rails/overview",
+      "destination": "/rails"
+    },
+    {
+      "source": "/high-risk-and-prohibited-industries",
+      "destination": "/compliance/industries"
+    },
+    {
+      "source": "/geographic-restrictions-for-user-creations",
+      "destination": "/compliance/regions"
+    },
+    {
+      "source": "/high-risk-jurisdiction-list",
+      "destination": "/compliance/regions"
+    },
+    {
+      "source": "/on-chain-bridging",
+      "destination": "/transactions/bridging"
+    },
+    {
+      "source": "/on-chain-bridging-status",
+      "destination": "/transactions/bridging"
+    },
+    {
+      "source": "/api-offramp",
+      "destination": "/transactions/offramps"
+    },
+    {
+      "source": "/api-onramp-status",
+      "destination": "/transactions/onramps"
+    },
+    {
+      "source": "/api-crypto-transfers",
+      "destination": "/transactions/transfers"
+    },
+    {
+      "source": "/core-api-crypto-transfers-status",
+      "destination": "/transactions/transfers"
+    },
+    {
+      "source": "/guides/usd-rail/submit-kyc",
+      "destination": "/guides/submit-kyc"
+    },
+    {
       "source": "/docs/:slug*",
       "destination": "/:slug*"
     }
