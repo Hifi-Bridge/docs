@@ -576,6 +576,13 @@
                     ]
                   },
                   {
+                    "group": "Statements",
+                    "pages": [
+                      "POST /v3/export/statement",
+                      "GET /v3/export/statement/{statementId}"
+                    ]
+                  },
+                  {
                     "group": "Migration",
                     "pages": [
                       "POST /v3/id-mappings"
