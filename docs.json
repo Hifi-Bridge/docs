@@ -202,6 +202,7 @@
                     "pages": [
                       "v3/core/transactions/overview",
                       "v3/core/transactions/onramps",
+                      "v3/core/transactions/card-onramps",
                       "v3/core/transactions/offramps",
                       "v3/core/transactions/onchain-transfer",
                       "v3/core/transactions/swap",
@@ -517,6 +518,13 @@
                       "GET /v3/onramps",
                       "POST /v3/onramps/{onrampId}/cancel",
                       "POST /v3/onramps/{onrampId}/simulate-deposits"
+                    ]
+                  },
+                  {
+                    "group": "Card Onramps",
+                    "pages": [
+                      "POST /v3/card-onramp-sessions",
+                      "GET /v3/card-onramp-sessions/{sessionId}"
                     ]
                   },
                   {
